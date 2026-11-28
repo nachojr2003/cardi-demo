@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#16110D">
+<title>WhatsApp | CARDI shoes, simulador de la demo</title>
+<link rel="icon" type="image/png" href="assets/logo-cardi.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   Simulador de WhatsApp: demo CARDI shoes (calzado de cuero, Lima).
+   Autocontenido: HTML + CSS + JS vanilla, sin librerías ni CDN de scripts.
+
+   Perspectiva: esta pantalla es el TELÉFONO DEL CLIENTE conversando con "CARDI shoes".
+     dir:'in'  = el cliente escribe  -> burbuja VERDE a la derecha
+     dir:'out' = el negocio responde -> burbuja BLANCA a la izquierda
+   `auto:true` = la bienvenida real de Erick, pintada por el simulador.
+
+   MODO ACTUAL: solo GUION DE MUESTRA (sin IA, sin red). Todo turno pasa por
+   enviarTurno(texto), único punto donde después se enchufa la conexión real.
+   ========================================================================== */
+:root{
+  --tinta:#16110D; --kraft:#C79F6B; --kraft-cl:#E6D3B0; --kraft-xcl:#F4EAD6; --cuero:#8E401F; --blanco:#FFFDF8; --amarillo:#F6E03A;
+  --gris:#5E5042;
+  --wa-fondo:#efeae2; --wa-header:#008069; --wa-in:#ffffff; --wa-out:#d9fdd3; --wa-texto:#111b21;
+  --wa-meta:#667781; --wa-tick:#53bdeb; --wa-caja:#ffffff; --wa-verde:#00a884;
+  --display:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tinta);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100dvh;
+  display:flex;flex-direction:column;background-color:var(--kraft);
+  background-image:repeating-linear-gradient(90deg,rgba(22,17,13,.045) 0 2px,transparent 2px 7px),repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 5px)}
+img{max-width:100%;height:auto;display:block}
+p,h1,h2,h3{margin:0}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+[hidden]{display:none !important}
+a{color:var(--cuero)}
+:focus-visible{outline:3px solid var(--cuero);outline-offset:2px;border-radius:6px}
+
+.aviso{background:var(--tinta);color:var(--kraft);padding:7px 16px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.top{background:var(--kraft-cl);border-bottom:3px solid var(--tinta);flex:none}
+.top-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;align-items:center;gap:12px}
+.top-in .logo{height:44px;width:auto;flex:none}
+.top-in .quien b{display:block;font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:.06em;line-height:1.05;text-transform:uppercase}
+.top-in .quien small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--gris)}
+.top-sp{flex:1}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--tinta);background:transparent;
+  color:var(--tinta);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.lnk:hover,.lnk.solid{background:var(--tinta);color:var(--kraft-cl)}
+.lnk.solid:hover{background:var(--cuero);border-color:var(--cuero)}
+.lnk.m-only{display:none}
+
+.selector{background:var(--tinta);flex:none}
+.sel-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sel-lab{font-family:var(--display);font-weight:700;font-size:1.15rem;letter-spacing:.1em;text-transform:uppercase;color:var(--kraft)}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{min-height:46px;padding:0 18px;border-radius:999px;border:2px solid #4a3b2e;background:transparent;cursor:pointer;
+  font-family:var(--display);font-weight:700;font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase;color:var(--kraft-cl);white-space:nowrap}
+.seg button:hover{border-color:var(--kraft);color:var(--kraft)}
+.seg button[aria-pressed="true"]{background:var(--kraft);border-color:var(--kraft);color:var(--tinta)}
+.sel-info{font-size:13px;color:var(--kraft-cl);min-width:0;opacity:.9}
+
+.wrap{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:18px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-content:start;min-height:0}
+@media (min-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+  .lateral{position:sticky;top:16px}
+}
+
+.lateral{background:var(--kraft-xcl);border:2px solid var(--tinta);border-radius:6px;padding:18px;box-shadow:6px 6px 0 var(--tinta)}
+.lateral h2{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:1.9rem;letter-spacing:.03em;line-height:1;color:var(--tinta)}
+.lateral .sub{margin-top:8px;font-size:13.5px;color:var(--gris);line-height:1.5}
+.grp{margin-top:16px;padding-top:14px;border-top:2px dashed #9b8161}
+.grp h3{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.1rem;letter-spacing:.12em;color:var(--cuero)}
+.grp .hint{margin-top:8px;font-size:12.5px;color:var(--gris);line-height:1.45}
+.guion{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:g}
+.guion li{counter-increment:g}
+.guion button{width:100%;display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:10px;border:1.5px solid var(--tinta);background:var(--blanco);font-size:14px;font-weight:500;
+  cursor:pointer;text-align:left;line-height:1.35;min-height:44px}
+.guion button::before{content:counter(g);flex:none;width:22px;height:22px;border-radius:50%;background:var(--tinta);color:var(--kraft-cl);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.guion button:hover{background:var(--kraft-cl)}
+.guion button.sig{background:var(--tinta);color:var(--kraft-xcl);animation:resalta 1.6s ease-in-out infinite}
+.guion button.sig::before{background:var(--kraft);color:var(--tinta)}
+.guion button.usado{opacity:.45;text-decoration:line-through}
+.guion button:disabled{cursor:progress}
+@keyframes resalta{0%,100%{box-shadow:0 0 0 0 rgba(142,64,31,.5)}50%{box-shadow:0 0 0 6px rgba(142,64,31,0)}}
+.tiempo{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+.card{flex:1 1 110px;background:var(--blanco);border:1.5px solid var(--tinta);border-radius:8px;padding:8px 12px;min-width:0}
+.card small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gris)}
+.card b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1.1;color:var(--cuero)}
+.card em{display:block;font-style:normal;font-size:11.5px;color:var(--gris)}
+.antes{margin-top:8px;font-size:13px;color:var(--tinta);background:var(--kraft-cl);border-radius:8px;padding:8px 12px;line-height:1.4}
+.turnos{margin-top:8px;font-size:12px;color:var(--gris);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.ficha{margin-top:10px;background:var(--blanco);border:2px dashed var(--tinta);border-radius:8px;padding:6px 14px 10px}
+.ficha-estado{display:inline-block;margin:6px 0 2px;padding:2px 10px;border-radius:999px;background:var(--tinta);color:var(--kraft-cl);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.ficha-estado.ok{background:var(--cuero);color:#fff}
+.ficha dl{margin:6px 0 0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:5px 10px;font-size:13.5px}
+.ficha dt{font-weight:700;color:var(--gris);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding-top:1px}
+.ficha dd{margin:0;overflow-wrap:anywhere;min-height:1.2em}
+.ficha dd.vacio{color:#a39482}
+.aviso-erick{margin-top:10px;background:var(--amarillo);border:2px solid var(--tinta);border-radius:8px;padding:9px 12px;font-size:13px;font-weight:700;line-height:1.4}
+.aviso-erick span{display:block;font-weight:400;font-size:12px;margin-top:3px}
+.fld{margin-top:10px}
+.fld input{width:100%;padding:9px 12px;border:1.5px solid #9b8161;border-radius:10px;background:var(--blanco);font-size:12px;-webkit-appearance:none;appearance:none;color:var(--gris)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.btn-s{min-height:46px;padding:0 22px;border:2px solid var(--tinta);border-radius:999px;background:var(--tinta);color:var(--kraft-cl);
+  font-family:var(--display);font-weight:700;font-size:1.15rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;line-height:1}
+.btn-s:hover{background:var(--cuero);border-color:var(--cuero)}
+.lat-links{margin-top:14px;display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700}
+
+.fono{background:var(--tinta);border:1px solid #000;border-radius:34px;padding:10px;box-shadow:10px 14px 0 rgba(22,17,13,.28);
+  display:flex;flex-direction:column;overflow:hidden;height:min(790px,calc(100dvh - 250px));min-height:560px;max-width:410px;width:100%;margin:0 auto}
+.pantalla{flex:1;display:flex;flex-direction:column;background:var(--wa-fondo);border-radius:25px;overflow:hidden;min-height:0}
+.status{background:var(--wa-header);color:#fff;display:flex;align-items:center;gap:8px;padding:7px 16px 3px;font-size:12px;font-weight:700}
+.status .sp{flex:1}
+.chat-hd{background:var(--wa-header);color:#fff;display:flex;align-items:center;gap:11px;padding:6px 12px 9px}
+.chat-hd .back{flex:none}
+.chat-hd .av{width:40px;height:40px;border-radius:50%;flex:none;background:#fff;padding:4px;object-fit:contain}
+.chat-hd .quien{flex:1;min-width:0}
+.chat-hd .quien b{display:block;font-size:16.5px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-hd .quien small{display:block;font-size:12px;color:#d1efe8;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-hd .ico{display:flex;gap:16px;flex:none;padding-right:2px}
+
+.hilo{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 8px 14px;min-height:0;background-color:var(--wa-fondo);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23e2dbcf' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 24h14M23 17v14'/%3E%3Ccircle cx='108' cy='30' r='8'/%3E%3Cpath d='M34 70c7-9 16-9 23 0'/%3E%3Cpath d='M86 86l9 9 16-18'/%3E%3Cpath d='M20 108h18v11H29l-5 6v-6h-4z'/%3E%3Cpath d='M118 116h11M123.5 110.5v11'/%3E%3Cpath d='M62 118h16'/%3E%3Cpath d='M70 40v12'/%3E%3C/g%3E%3C/svg%3E")}
+.demo-nota{display:block;max-width:92%;margin:2px auto 10px;background:#fff3c4;color:#54480f;border-radius:8px;padding:7px 11px;font-size:12px;line-height:1.45;text-align:center}
+.dia{display:block;width:fit-content;margin:8px auto 12px;background:#fff;color:var(--wa-meta);border-radius:8px;padding:5px 12px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.fin{display:block;width:fit-content;max-width:90%;margin:8px auto 10px;background:#fff;color:var(--wa-texto);border-radius:10px;padding:10px 14px 12px;font-size:13px;line-height:1.45;text-align:center;box-shadow:0 1px 1px rgba(0,0,0,.15)}
+.sis{display:block;width:fit-content;max-width:90%;margin:8px auto 10px;background:#fff;color:var(--wa-meta);border-radius:8px;padding:8px 12px;font-size:12.5px;line-height:1.45;text-align:center;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.sis button{display:block;margin:8px auto 0;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--wa-verde);background:transparent;color:var(--wa-verde);font-weight:700;font-size:13px;cursor:pointer}
+.fin button{margin-top:8px;min-height:46px;padding:0 22px;border-radius:999px;border:2px solid var(--wa-verde);background:var(--wa-verde);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+
+.adcard{display:block;width:min(88%,300px);margin:2px auto 12px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.adcard .ah{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:12px;color:var(--wa-meta)}
+.adcard .ah img{width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid #ddd;padding:2px;object-fit:contain}
+.adcard .ah b{display:block;color:var(--wa-texto);font-size:13px;line-height:1.2}
+.adcard .foto{width:100%;aspect-ratio:1/1;object-fit:cover;background:#ddd}
+.adcard .at{padding:9px 11px 10px;font-size:14px;color:var(--wa-texto);line-height:1.35}
+.adcard .at small{display:block;margin-top:4px;color:var(--wa-meta);font-size:11.5px}
+
+.msg{width:fit-content;max-width:84%;margin:0 6px 8px;padding:6px 9px 7px;border-radius:8px;position:relative;box-shadow:0 1px 1px rgba(0,0,0,.14);
+  font-size:15px;line-height:1.42;color:var(--wa-texto);overflow-wrap:anywhere;animation:aparece .18s ease-out}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.del-neg{background:var(--wa-in);margin-right:auto;border-top-left-radius:0}
+.msg.del-cliente{background:var(--wa-out);margin-left:auto;border-top-right-radius:0}
+.msg .ln{display:block;white-space:pre-wrap}
+.msg .ln.sep{height:.85em}
+.msg .ln.li{padding-left:1.05em;text-indent:-1.05em}
+.msg strong{font-weight:700}
+.msg .pie{float:right;margin:6px 0 -2px 10px;display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--wa-meta);line-height:1;user-select:none;white-space:nowrap}
+.msg .pie .ticks{color:var(--wa-tick)}
+.msg .pie .ticks.gris{color:var(--wa-meta)}
+.msg::after{content:"";display:block;clear:both}
+.msg.del-neg:not(.cont)::before,.msg.del-cliente:not(.cont)::before{content:"";position:absolute;top:0;width:9px;height:13px}
+.msg.del-neg:not(.cont)::before{left:-8px;background:var(--wa-in);clip-path:polygon(100% 0,0 0,100% 100%)}
+.msg.del-cliente:not(.cont)::before{right:-8px;background:var(--wa-out);clip-path:polygon(0 0,100% 0,0 100%)}
+.msg.cont{border-top-left-radius:8px}
+
+.msg.media{padding:3px 3px 6px;width:min(76%,262px);max-width:none}
+.msg.media .mimg{position:relative;display:block;width:100%;padding:0;border:0;border-radius:6px;overflow:hidden;background:#d8d0c2;cursor:zoom-in;min-height:120px}
+.msg.media .mimg img{width:100%;height:auto;max-height:320px;object-fit:cover;background:#d8d0c2}
+.msg.media .mimg.vid{cursor:pointer}
+.msg.media .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+.msg.media .nofoto{display:flex;align-items:center;justify-content:center;min-height:120px;padding:10px;font-size:12.5px;color:var(--wa-meta);text-align:center}
+.msg.media .cap{display:block;padding:5px 6px 0;font-size:14px;line-height:1.35}
+.msg.media::after{display:none}
+.msg.media .pie{float:none;display:flex;justify-content:flex-end;margin:2px 4px 0 0}
+
+.msg.yape{padding:5px 5px 7px;width:min(78%,260px);max-width:none}
+.yape .rec{background:#fff;color:#1b1b1b;border-radius:6px;padding:14px 14px 12px;text-align:center;border:1px solid #ddd;border-top:6px solid #742284}
+.yape .rec .y{font-weight:800;font-size:1.25rem;color:#742284;letter-spacing:.02em}
+.yape .rec .ok{margin-top:6px;font-weight:700;font-size:15px}
+.yape .rec .m{margin-top:2px;font-size:1.9rem;font-weight:800;line-height:1.15}
+.yape .rec .f{margin-top:6px;font-size:11.5px;color:#555;line-height:1.4}
+.yape .rec .s{margin-top:8px;display:inline-block;border:1.5px dashed #999;color:#666;border-radius:4px;padding:1px 8px;font-size:10.5px;font-weight:700;letter-spacing:.08em}
+.msg.yape::after{display:none}
+.msg.yape .pie{float:none;display:flex;justify-content:flex-end;margin:4px 4px 0 0}
+
+.typing{display:flex;gap:4px;align-items:center;width:fit-content;margin:0 6px 8px;padding:11px 13px;background:#fff;border-radius:8px;border-top-left-radius:0;box-shadow:0 1px 1px rgba(0,0,0,.14)}
+.typing i{width:7px;height:7px;border-radius:50%;background:#8696a0;animation:pulso 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.16s}.typing i:nth-child(3){animation-delay:.32s}
+@keyframes pulso{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+.rapidos-m{display:none;gap:7px;padding:8px 8px 2px;background:var(--wa-fondo);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rapidos-m::-webkit-scrollbar{display:none}
+.rapidos-m .rapido{white-space:nowrap;padding:0 14px;border-radius:999px;font-size:13px;flex:none;min-height:44px;display:inline-flex;align-items:center;
+  border:1.5px solid var(--wa-verde);background:#fff;color:#075e54;font-weight:700;cursor:pointer}
+.rapidos-m .rapido:first-child{background:var(--wa-verde);color:#fff}
+
+.escribir{display:flex;align-items:flex-end;gap:7px;padding:7px 8px 9px;background:var(--wa-fondo)}
+.caja-txt{flex:1;display:flex;align-items:flex-end;gap:8px;background:var(--wa-caja);border-radius:22px;padding:10px 14px;min-width:0}
+.caja-txt svg{flex:none;color:var(--wa-meta);margin-bottom:2px}
+.caja-txt textarea{flex:1;border:0;outline:0;resize:none;overflow:hidden;max-height:100px;font-size:16px;line-height:1.4;background:transparent;color:var(--wa-texto);padding:0;min-width:0}
+.caja-txt textarea::placeholder{color:var(--wa-meta)}
+.enviar{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--wa-verde);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.enviar:hover{background:#029a79}
+.enviar:disabled{opacity:.5;cursor:progress}
+
+footer{border-top:3px solid var(--tinta);background:var(--tinta);flex:none}
+.foot{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--kraft-cl)}
+.foot a{color:var(--kraft);text-decoration:none;font-weight:700}
+.foot a:hover{text-decoration:underline}
+.foot .sp{flex:1}
+
+.visor{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.94);display:flex;flex-direction:column}
+.visor-img{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;padding:10px}
+.visor-img img,.visor-img video{margin:auto;width:auto;max-width:100%;max-height:100%;height:auto;border-radius:6px;background:#000}
+.visor-img img{cursor:zoom-in}
+.visor.zoom .visor-img img{max-width:none;max-height:none;width:min(1100px,170vw);cursor:zoom-out}
+.visor-bar{display:flex;gap:8px;justify-content:center;align-items:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.visor-bar span{color:#e6d3b0;font-size:13px;font-weight:700;min-width:120px;text-align:center}
+.visor-bar button{min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--kraft);background:transparent;color:var(--kraft);font-weight:700;font-size:15px;cursor:pointer}
+.visor-bar button:hover{background:var(--kraft);color:var(--tinta)}
+.visor-bar button:disabled{opacity:.35;cursor:default}
+
+@media (max-width:899px){
+  body{height:100dvh;overflow:hidden}
+  .aviso{display:none}
+  .top-in{padding:4px 12px;gap:8px}
+  .top-in .logo{height:34px}
+  .top-in .quien{display:none}
+  .lnk{padding:0 14px;font-size:13px}
+  .lnk.m-only{display:inline-flex}
+  .sel-in{padding:6px 12px;gap:8px}
+  .sel-lab{display:none}
+  .seg{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{flex:1 0 auto;padding:0 12px;font-size:1rem}
+  .sel-info{display:none}
+  .wrap{padding:0;display:block;min-height:0;overflow:hidden}
+  .lateral{display:none}
+  .fono{height:100%;max-width:none;border-radius:0;padding:0;box-shadow:none;border:0;background:transparent;min-height:0}
+  .pantalla{border-radius:0}
+  .status{display:none}
+  .rapidos-m{display:flex}
+  .foot{padding:6px 12px;font-size:11px;justify-content:center;text-align:center}
+  .foot .sp,.foot .largo{display:none}
+}
+@media (min-width:900px){ .foot .corto{display:none} }
+@media (prefers-reduced-motion:reduce){ *{animation:none !important} }
+</style>
+</head>
+<body>
+
+<div class="aviso" id="aviso">Demostración de IJV Agency para CARDI. Guion de muestra: conversación simulada, no es un canal real</div>
+
+<header class="top">
+  <div class="top-in">
+    <img class="logo" src="assets/logo-cardi.png" width="94" height="44" alt="CARDI">
+    <div class="quien"><b>Simulador de WhatsApp</b><small id="sub-top">Guion de muestra</small></div>
+    <div class="top-sp"></div>
+    <button class="lnk m-only" type="button" id="btn-nueva-m">Nueva</button>
+    <a class="lnk solid" href="pedidos.html" id="lnk-panel">Pedidos de Erick</a>
+  </div>
+</header>
+
+<div class="selector">
+  <div class="sel-in">
+    <span class="sel-lab">Simular a:</span>
+    <div class="seg" role="group" aria-label="Escenario de la demo">
+      <button type="button" id="seg-a" aria-pressed="true">Lima, contra entrega</button>
+      <button type="button" id="seg-b" aria-pressed="false">Provincia, adelanto S/ 30</button>
+      <button type="button" id="seg-c" aria-pressed="false">Cliente con dudas</button>
+    </div>
+    <p class="sel-info" id="sel-info"></p>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="fono">
+    <div class="pantalla">
+
+      <div class="status">
+        <span id="st-hora">&nbsp;</span>
+        <span class="sp"></span>
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+        <svg width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><rect x=".7" y=".7" width="19" height="10.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".7"/><rect x="2.2" y="2.2" width="14.5" height="7.6" rx="1.5" fill="currentColor"/><path d="M21.4 4.2v3.6c1-.3 1.5-.8 1.5-1.8s-.5-1.5-1.5-1.8z" fill="currentColor" opacity=".7"/></svg>
+      </div>
+
+      <div class="chat-hd">
+        <svg class="back" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        <img class="av" src="assets/logo-cardi.png" width="40" height="40" alt="">
+        <div class="quien">
+          <b>CARDI shoes</b>
+          <small id="hd-estado">en línea</small>
+        </div>
+        <div class="ico">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.2a2 2 0 012.1-.5c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg>
+          <svg width="5" height="19" viewBox="0 0 5 19" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="2.5" r="2.1"/><circle cx="2.5" cy="9.5" r="2.1"/><circle cx="2.5" cy="16.5" r="2.1"/></svg>
+        </div>
+      </div>
+
+      <div class="hilo" id="hilo" role="log" aria-live="polite" aria-label="Conversación de WhatsApp"></div>
+
+      <div class="rapidos-m" id="rapidos-m"></div>
+
+      <form class="escribir" id="form">
+        <div class="caja-txt">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M8.4 14.2c.9 1.2 2.1 1.8 3.6 1.8s2.7-.6 3.6-1.8" stroke-linecap="round"/><circle cx="9" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg>
+          <textarea id="in-msg" rows="1" placeholder="Mensaje" autocomplete="off" aria-label="Mensaje"></textarea>
+        </div>
+        <button class="enviar" id="btn-enviar" type="submit" aria-label="Enviar mensaje">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.3 21.3l19.4-8.7c.9-.4.9-1.7 0-2.1L2.3 1.8c-.8-.4-1.6.3-1.4 1.1L3 10.3c.1.4.4.6.8.7l8.5 1-8.5 1c-.4 0-.7.3-.8.7L.9 20.2c-.2.8.6 1.5 1.4 1.1z"/></svg>
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <aside class="lateral">
+    <h2>Panel del presentador</h2>
+    <p class="sub" id="lat-sub">Tu cliente escribe por WhatsApp y el agente responde al instante. Aquí ves el guion, el tiempo de respuesta y el pedido armándose. Esta pantalla corre con un guion de muestra, sin IA.</p>
+
+    <div class="grp">
+      <h3>Guion del escenario</h3>
+      <ol class="guion" id="guion"></ol>
+      <p class="hint">Cada botón envía exactamente ese texto. También puedes escribir lo que quieras en el teléfono.</p>
+    </div>
+
+    <div class="grp">
+      <h3>Tiempo de respuesta</h3>
+      <div class="tiempo" id="pn-cards" hidden>
+        <div class="card"><small>Último turno</small><b id="pn-ultimo">&mdash;</b><em id="pn-fuente">&nbsp;</em></div>
+        <div class="card"><small>Promedio</small><b id="pn-prom">&mdash;</b><em id="pn-n">&nbsp;</em></div>
+      </div>
+      <p class="antes"><b>Antes, según Erick:</b> minutos, horas o hasta un día. <span id="pn-medida">El tiempo real de respuesta se mide en el chat de la web.</span></p>
+      <p class="turnos" id="pn-turnos" aria-label="Segundos por turno"></p>
+    </div>
+
+    <div class="grp">
+      <h3>Ficha del pedido</h3>
+      <div class="ficha">
+        <span class="ficha-estado" id="fi-estado">Sin pedido</span>
+        <dl>
+          <dt>Producto</dt><dd id="fi-prod" class="vacio">&mdash;</dd>
+          <dt>Pares</dt><dd id="fi-pares" class="vacio">&mdash;</dd>
+          <dt>Cliente</dt><dd id="fi-cli" class="vacio">&mdash;</dd>
+          <dt>Destino</dt><dd id="fi-dest" class="vacio">&mdash;</dd>
+          <dt>Total</dt><dd id="fi-total" class="vacio">&mdash;</dd>
+          <dt>Forma de pago</dt><dd id="fi-pago" class="vacio">&mdash;</dd>
+        </dl>
+      </div>
+      <p class="aviso-erick" id="fi-aviso" hidden>Erick recibe el correo para validar el adelanto.<span>Aquí no se simula la validación: la hace Erick desde el correo y el pedido pasa a verificado en su panel.</span></p>
+    </div>
+
+    <div class="grp">
+      <h3>Conversación</h3>
+      <div class="fld"><input type="text" id="in-sesion" class="mono" aria-label="Identificador de la conversación" readonly></div>
+      <div class="fld"><button class="btn-s" id="btn-nueva" type="button">Nueva conversación</button></div>
+      <p class="hint">Cada pedido abre una conversación nueva.</p>
+    </div>
+
+    <div class="lat-links">
+      <a href="pedidos.html" id="lnk-panel-2">Ver los pedidos de Erick</a>
+      <a href="./">Probar el chat con IA</a>
+      
+    </div>
+  </aside>
+</div>
+
+<footer>
+  <div class="foot">
+    <span><span class="corto">Demo de <b>IJV Agency</b></span><span class="largo" id="foot-largo">Simulador preparado por <b>IJV Agency</b> para una demostración, con guion de muestra. Los datos que se escriban aquí son de prueba.</span></span>
+    <span class="sp"></span>
+    <a href="https://ijvagency.com/" target="_blank" rel="noopener">Powered by IJV</a>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var qs = new URLSearchParams(location.search);
+  var TZ = 'America/Lima';
+  /* Modo en vivo: solo en http(s), sin ?mock=1 y con la dirección del chat en config.js
+     (window.CARDI_CONFIG.chat). Con ?mock=1, o fuera de http(s), todo es guion de muestra.
+     En local se acepta ?api= solo para probar contra un servidor de pruebas. */
+  var CFG = (window.CARDI_CONFIG && typeof window.CARDI_CONFIG === 'object') ? window.CARDI_CONFIG : {};
+  var esLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var ORIGEN_WEB = /^https?:$/.test(location.protocol);
+  var CHAT_URL = (esLocal && qs.get('api')) ? qs.get('api') : (typeof CFG.chat === 'string' ? CFG.chat : '');
+  var MOCK_URL = qs.get('mock') === '1' || !ORIGEN_WEB;
+  var TIMEOUT = 45000;
+  /* El cronómetro solo se muestra con el agente real: medir un guion engaña. */
+  function mide(){ return !st.mock; }
+  var K = 'cardidemo:v1';              /* sessionStorage: estable por pestaña */
+  var K_MOCK = 'cardi:mock-pedidos';   /* localStorage: pedidos del guion, para la bandeja pedidos.html */
+  var MEDIA = 'https://cardi-demo.vercel.app/assets/';   /* única base de la que se pintan medios */
+  var YAPE_NUM = '999 999 999';
+  var BIENVENIDA = '¡Bienvenido a CARDI shoes! \n\n100% Cuero legítimo | Suela cosida 360° | Suela de caucho.\n\nPRECIO PROMOCIONAL \n 1 Par x S/ 180\n 2 Pares x S/ 330\n\n Pagas al recibir Efectivo, Yape ó Plin\n Delivery Gratis';
+
+  /* ---------------- escenarios ---------------- */
+  var ESC = {
+    a: { info:'Cliente de Lima que entra por un anuncio de Facebook: paga al recibir, sin adelanto.', anuncio:true,
+         guion:[ {t:'Hola, quiero información'}, {t:'¿es cuero de verdad?'}, {t:'fotos del negro'}, {t:'mi pie mide 27 cm soy hombre'}, {t:'uno nomás'},
+                 {t:'Luis Paredes'}, {t:'Surquillo'}, {t:'Av. Angamos Este 1234, dpto 302. Referencia: frente al grifo Primax'}, {t:'sí está bien'} ] },
+    b: { info:'Cliente de Arequipa: envío por agencia con adelanto de S/ 30; el saldo lo paga al recibir.', anuncio:false,
+         guion:[ {t:'quiero dos pares para Arequipa: negro 42 y blanco 37'}, {t:'Diego Quispe Mamani'}, {t:'agencia en el centro'}, {t:'ya pagué', yape:30} ] },
+    c: { info:'Cliente que compara y duda: precio, confianza y garantías. Lo que no se sabe, lo confirma Erick.', anuncio:false,
+         guion:[ {t:'precio?'}, {t:'está caro'}, {t:'me haces 150?'}, {t:'¿y si me estafan?'}, {t:'¿hacen cambios?'} ] }
+  };
+
+  /* ---------------- utilidades ---------------- */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function nuevaSesion(){
+    return 'demo-' + Math.random().toString(16).slice(2,10) + Date.now().toString(36).slice(-4);
+  }
+  function norm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  function soles(n){ n = +n; return 'S/ ' + (n === Math.floor(n) ? n.toFixed(0) : n.toFixed(2)); }
+  function seg(s){ return (s < 10 ? s.toFixed(1) : Math.round(s)) + ' s'; }
+  function hora(v){
+    var d = (v instanceof Date) ? v : (v ? new Date(v) : new Date());
+    if(isNaN(d)) d = new Date();
+    var s;
+    try{ s = new Intl.DateTimeFormat('es-PE',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true}).format(d); }
+    catch(e){ var h=d.getHours(), m=('0'+d.getMinutes()).slice(-2); s = ((h%12)||12)+':'+m+' '+(h<12?'a':'p')+'. m.'; }
+    return s.replace(/[\u00a0\u202f]/g,' ').replace(/\s*\b([APap])\.?\s*[Mm]\.?/, function(_,l){ return ' ' + l.toLowerCase() + '. m.'; });
+  }
+  function diaLargo(d){
+    try{ return new Intl.DateTimeFormat('es-PE',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(d); }
+    catch(e){ return 'hoy'; }
+  }
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function lsJSON(k){ try{ var v = JSON.parse(lsGet(k) || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
+
+  /* ---------------- estado ---------------- */
+  function lee(){ try{ return JSON.parse(sessionStorage.getItem(K) || 'null'); }catch(e){ return null; } }
+  function guarda(){
+    try{
+      sessionStorage.setItem(K, JSON.stringify({ esc:st.esc, sesion:st.sesion, msgs:st.msgs.slice(-80), ms:st.ms, tiempos:st.tiempos, usados:st.usados, mock:st.mock }));
+    }catch(e){}
+  }
+  var prev = lee();
+  var qEsc = (qs.get('escenario') || '').toLowerCase();
+  var st = {
+    esc: ESC[qEsc] ? qEsc : ((prev && ESC[prev.esc]) ? prev.esc : 'a'),
+    sesion:'', msgs:[], ms:null, tiempos:[], usados:[], enVuelo:false, esperando:false, mock:MOCK_URL
+  };
+  if(prev && prev.sesion && Array.isArray(prev.msgs) && prev.esc === st.esc){
+    st.mock = MOCK_URL || !!prev.mock;
+    st.sesion = prev.sesion; st.msgs = prev.msgs; st.ms = prev.ms || null;
+    st.tiempos = Array.isArray(prev.tiempos) ? prev.tiempos : []; st.usados = Array.isArray(prev.usados) ? prev.usados : [];
+  }else{
+    st.sesion = nuevaSesion();
+  }
+
+  /* ---------------- formato del texto (estilo WhatsApp) ----------------
+     Se escapa SIEMPRE primero (XSS). Nada de enlaces clicables: todo lo que no sea
+     un medio de MEDIA (ver parteReply) se pinta como texto. */
+  function enLinea(l){
+    var h = esc(l);
+    h = h.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    h = h.replace(/(^|[^\w*])\*([^*\n]+)\*(?![\w*])/g, '$1<strong>$2</strong>');
+    h = h.replace(/(^|[^\w_])_([^_\n]+)_(?![\w_])/g, '$1<em>$2</em>');
+    h = h.replace(/(^|[^\w~])~([^~\n]+)~(?![\w~])/g, '$1<s>$2</s>');
+    return h;
+  }
+  function fmt(texto){
+    var s = String(texto==null?'':texto).replace(/\r\n?/g,'\n');
+    s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1: $2');
+    return s.split('\n').map(function(l){
+      if(!l.trim()) return '<span class="ln sep"></span>';
+      var m = /^\s*[-•]\s+(.*)$/.exec(l);
+      if(m) return '<span class="ln li">• ' + enLinea(m[1]) + '</span>';
+      return '<span class="ln">' + enLinea(l) + '</span>';
+    }).join('');
+  }
+
+  /* Divide una respuesta en trozos de texto y medios. Solo se aceptan [Foto: X](...) o [Video: X](...)
+     cuyo URL empieza por MEDIA y termina en una extensión conocida; se resuelven a ./assets/. */
+  var RE_MEDIA = /\[(Foto|Video):\s*([^\]\n]{1,80})\]\(https:\/\/cardi-demo\.vercel\.app\/assets\/([A-Za-z0-9_\-]{1,60}\.(?:jpg|jpeg|png|webp|mp4))\)/g;
+  function parteReply(texto){
+    var s = String(texto == null ? '' : texto).replace(/\r\n?/g, '\n'), out = [], i = 0, m;
+    function txt(v){ v = v.replace(/^\s*\n+|\n+\s*$/g, '').replace(/^[ \t]+|[ \t]+$/g, ''); if(v.trim()) out.push({ t:'txt', v:v }); }
+    RE_MEDIA.lastIndex = 0;
+    while((m = RE_MEDIA.exec(s)) !== null){
+      txt(s.slice(i, m.index));
+      var archivo = m[3], vid = /\.mp4$/i.test(archivo);
+      out.push({ t: vid ? 'vid' : 'img', label: m[2].trim(), src: 'assets/' + archivo, poster: 'assets/video-cardi-poster.jpg' });
+      i = m.index + m[0].length;
+    }
+    txt(s.slice(i));
+    return out;
+  }
+
+  /* ---------------- render del hilo ---------------- */
+  var TICKS_LEIDO = '<svg class="ticks" width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Leído"><path d="M1 5.9l2.5 2.6L8.7 3"/><path d="M6.3 8.5L11.5 3"/></svg>';
+  var TICKS_ENVIADO = '<svg class="ticks gris" width="12" height="11" viewBox="0 0 12 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Enviado"><path d="M1 5.9l2.5 2.6L9.5 2.4"/></svg>';
+  var PLAY = '<span class="play"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>';
+
+  function abajo(){
+    var h = $('hilo');
+    h.scrollTop = h.scrollHeight;
+    if(typeof requestAnimationFrame === 'function') requestAnimationFrame(function(){ h.scrollTop = h.scrollHeight; });
+  }
+  var medios = [];
+
+  function pinta(alTope){
+    var h = $('hilo');
+    medios = [];
+    var html = '<span class="demo-nota">' + (st.mock
+        ? 'Guion de muestra, sin IA: así atendería el agente tu WhatsApp. Usa los mensajes de guion o escribe como un cliente.'
+        : 'IA en vivo · demo: escríbele como un cliente. Los datos y pagos son de prueba.') + '</span>'
+      + '<span class="dia">' + esc(diaLargo(new Date())) + '</span>';
+
+    st.msgs.forEach(function(m){
+      if(m.dir === 'sis'){
+        html += '<span class="sis">' + esc(m.texto) + (m.mockBtn ? '<button type="button" data-mock="1">Seguir con guion</button>' : '') + '</span>';
+        return;
+      }
+      if(m.dir === 'ad'){
+        html += '<div class="adcard"><div class="ah"><img src="assets/logo-cardi.png" alt=""><div><b>Cardi.calzado</b>Anuncio de Facebook</div></div>'
+          + '<img class="foto" src="assets/marron.jpg" alt="Foto del anuncio: calzado CARDI marrón" width="300" height="300">'
+          + '<div class="at">Hola, quiero información<small>Escribiste desde un anuncio de Facebook</small></div></div>';
+        return;
+      }
+      if(m.dir === 'fin'){
+        html += '<div class="fin"><p>Este pedido ya quedó registrado. En la demo, cada conversación cierra un solo pedido.</p>'
+          + '<button type="button" data-nuevo="1">Nueva conversación</button></div>';
+        return;
+      }
+      if(m.tipo === 'yape'){
+        html += '<div class="msg yape del-cliente"><div class="rec"><div class="y">Yape</div><div class="ok">Yapeaste</div>'
+              + (m.monto ? '<div class="m">' + esc(soles(m.monto)) + '</div>' : '')
+              + '<div class="f">A: CARDI (demo)<br>Cel. ' + esc(YAPE_NUM) + '<br>' + esc(diaLargo(new Date(m.ts))) + ', ' + esc(hora(m.ts)) + '</div>'
+              + '<span class="s">COMPROBANTE SIMULADO</span></div>'
+              + '<span class="pie">' + esc(hora(m.ts)) + (m.leido?TICKS_LEIDO:TICKS_ENVIADO) + '</span></div>';
+        return;
+      }
+      if(m.dir === 'in'){
+        html += '<div class="msg del-cliente"><span class="txt">' + fmt(m.texto) + '</span>'
+              + '<span class="pie">' + esc(hora(m.ts)) + (m.leido?TICKS_LEIDO:TICKS_ENVIADO) + '</span></div>';
+        return;
+      }
+      var trozos = m.auto ? [{ t:'txt', v:m.texto }] : parteReply(m.texto);
+      if(!trozos.length) trozos = [{ t:'txt', v:String(m.texto||'') }];
+      trozos.forEach(function(p, j){
+        var cont = j > 0 ? ' cont' : '';
+        if(p.t === 'txt'){
+          html += '<div class="msg del-neg' + cont + '"><span class="txt">' + fmt(p.v) + '</span><span class="pie">' + esc(hora(m.ts)) + '</span></div>';
+        }else{
+          var idx = medios.push({ src:p.src, label:p.label, vid:p.t === 'vid' }) - 1;
+          html += '<div class="msg media del-neg' + cont + '"><button type="button" class="mimg' + (p.t === 'vid' ? ' vid' : '') + '" data-med="' + idx + '" aria-label="'
+                + (p.t === 'vid' ? 'Reproducir video: ' : 'Ampliar foto: ') + esc(p.label) + '">'
+                + '<img src="' + esc(p.t === 'vid' ? p.poster : p.src) + '" width="256" height="256" loading="lazy" alt="' + esc(p.label) + '">'
+                + (p.t === 'vid' ? PLAY : '') + '</button>'
+                + '<span class="cap">' + esc(p.label) + '</span><span class="pie">' + esc(hora(m.ts)) + '</span></div>';
+        }
+      });
+    });
+    if(st.esperando) html += '<div class="typing" aria-label="escribiendo"><i></i><i></i><i></i></div>';
+
+    h.innerHTML = html;
+    if(alTope){
+      h.scrollTop = 0;
+      if(typeof requestAnimationFrame === 'function') requestAnimationFrame(function(){ h.scrollTop = 0; });
+    }else abajo();
+    guarda();
+    pintaPanel();
+  }
+
+  /* Si una imagen no carga, se avisa en vez de dejar un cuadro roto. */
+  document.addEventListener('error', function(ev){
+    var im = ev.target;
+    if(!im || im.tagName !== 'IMG') return;
+    var b = im.closest && im.closest('.mimg');
+    if(b){ b.innerHTML = '<span class="nofoto">Foto no disponible en esta vista</span>'; b.disabled = true; }
+    else if(im.closest && im.closest('.adcard')) im.style.visibility = 'hidden';
+  }, true);
+
+  /* ---------------- visor de fotos y video ---------------- */
+  function abreVisor(i0){
+    var i = +i0 || 0;
+    if(!medios[i]) return;
+    var v = document.createElement('div');
+    v.className = 'visor'; v.setAttribute('role','dialog'); v.setAttribute('aria-modal','true'); v.setAttribute('aria-label','Foto ampliada');
+    v.innerHTML = '<div class="visor-img"></div>'
+      + '<div class="visor-bar"><button type="button" data-v="prev">Anterior</button><span></span>'
+      + '<button type="button" data-v="next">Siguiente</button><button type="button" data-v="x">Cerrar</button></div>';
+    var cont = v.querySelector('.visor-img'), tx = v.querySelector('span');
+    var bp = v.querySelector('[data-v="prev"]'), bn = v.querySelector('[data-v="next"]');
+    var im = null;
+    function muestra(){
+      var m = medios[i];
+      cont.innerHTML = ''; im = null;
+      if(m.vid){
+        var vd = document.createElement('video');
+        vd.src = m.src; vd.controls = true; vd.autoplay = true; vd.playsInline = true; vd.setAttribute('aria-label', m.label);
+        cont.appendChild(vd);
+      }else{
+        im = document.createElement('img'); im.src = m.src; im.alt = m.label; cont.appendChild(im);
+      }
+      tx.textContent = m.label + ' (' + (i+1) + ' de ' + medios.length + ')';
+      bp.disabled = i === 0; bn.disabled = i === medios.length - 1;
+      v.classList.remove('zoom');
+    }
+    function cierra(){ if(v.parentNode) v.parentNode.removeChild(v); document.removeEventListener('keydown', tecla); }
+    function tecla(ev){
+      if(ev.key === 'Escape') cierra();
+      else if(ev.key === 'ArrowRight' && i < medios.length-1){ i++; muestra(); }
+      else if(ev.key === 'ArrowLeft' && i > 0){ i--; muestra(); }
+    }
+    v.addEventListener('click', function(ev){
+      var b = ev.target.closest && ev.target.closest('button[data-v]');
+      if(b){
+        var a = b.getAttribute('data-v');
+        if(a === 'x') cierra();
+        else if(a === 'prev' && i > 0){ i--; muestra(); }
+        else if(a === 'next' && i < medios.length-1){ i++; muestra(); }
+        return;
+      }
+      if(im && ev.target === im) v.classList.toggle('zoom');
+      else if(ev.target.classList.contains('visor-img') || ev.target === v) cierra();
+    });
+    document.addEventListener('keydown', tecla);
+    document.body.appendChild(v); muestra();
+    v.querySelector('[data-v="x"]').focus();
+  }
+
+  /* ---------------- guion de muestra ----------------
+     Sin IA ni red. Reproduce el flujo de Erick:
+     color/talla -> pares -> nombre -> distrito o ciudad -> dirección -> resumen -> "sí" (-> adelanto y "ya pagué").
+     Lima: contra entrega. Provincia: adelanto S/ 30 por Yape/Plin y saldo al recibir.
+     Al cerrar guarda el pedido en localStorage (K_MOCK) para pedidos.html (misma origen). */
+  var FOTO = {
+    negro:   '[Foto: Negro](' + MEDIA + 'negro.jpg)',
+    marron:  '[Foto: Marrón](' + MEDIA + 'marron.jpg)',
+    blanco:  '[Foto: Blanco](' + MEDIA + 'blanco.jpg)',
+    cuero:   '[Foto: Detalle del cuero](' + MEDIA + 'detalle-cuero.jpg)',
+    tallas:  '[Foto: Guía de tallas](' + MEDIA + 'guia-tallas.jpg)',
+    video:   '[Video: CARDI](' + MEDIA + 'video-cardi.mp4)'
+  };
+  var NOMBRE_COLOR = { negro:'Negro', marron:'Marrón', blanco:'Blanco' };
+  var TALLA_H = [[39,26],[40,26.5],[41,27],[42,28],[43,29],[44,30]];
+  var TALLA_M = [[33,21],[34,21.5],[35,22],[36,23],[37,24],[38,24.5]];
+  var DISTRITOS = ['surquillo','miraflores','san isidro','san borja','santiago de surco','surco','la molina','barranco','chorrillos','lince','jesus maria','magdalena','pueblo libre','san miguel',
+    'san luis','la victoria','breña','brena','lima','rimac','ate','santa anita','el agustino','san juan de lurigancho','san juan de miraflores','villa el salvador','villa maria del triunfo',
+    'comas','los olivos','independencia','san martin de porres','carabayllo','puente piedra','callao','la perla','bellavista','lurin','pachacamac','chaclacayo','san bartolo'];
+  var CIUDADES = ['arequipa','trujillo','cusco','cuzco','piura','chiclayo','huancayo','ica','tacna','iquitos','puno','cajamarca','chimbote','pucallpa','ayacucho','huaraz','tarapoto','moquegua','juliaca','huanuco','tumbes','cerro de pasco','abancay','jaen','sullana','pisco','chincha','huacho','canete'];
+
+  function msInicial(){
+    return { lineas:[], color:'', talla:'', pares:0, nombre:'', tipo:'', destino:'', dir:'', fase:'', cerrado:false, upsell:false, avisoProv:false, sexo:'' };
+  }
+  function tallaDe(sexo, cm){
+    var tabla = sexo === 'm' ? TALLA_M : TALLA_H;
+    for(var i = 0; i < tabla.length; i++) if(tabla[i][1] >= cm) return tabla[i];
+    return tabla[tabla.length - 1];
+  }
+  function estaEn(n, lista){
+    for(var i = 0; i < lista.length; i++){
+      if(new RegExp('(^|[^a-z])' + lista[i] + '([^a-z]|$)').test(n)) return lista[i];
+    }
+    return '';
+  }
+  function titulo(s){ return String(s).replace(/(^|\s)([a-zñ])/g, function(_, a, b){ return a + b.toUpperCase(); }); }
+  function detalleLineas(ms){ return ms.lineas.map(function(l){ return l.color + ' talla ' + l.talla; }).join(' y '); }
+  function totalMs(ms){ return ms.pares >= 2 ? 330 : 180; }
+  function renglones(ms){
+    return ms.lineas.map(function(l){ return '1x Par CARDI (' + l.color + ' talla ' + l.talla + '), S/ 180 c/u, S/ 180'; });
+  }
+  function proximaPregunta(ms){
+    if(!ms.lineas.length){
+      if(!ms.color){ ms.fase = 'color'; return '¿Qué color te gusta: Negro, Marrón o Blanco?'; }
+      if(!ms.talla){ ms.fase = 'talla'; return '¿Qué talla usas? Si no la sabes, dime cuánto mide tu pie en cm y te sugiero.'; }
+    }
+    if(!ms.pares){ ms.fase = 'pares'; return '¿Cuántos pares llevarás?'; }
+    if(ms.lineas.length < ms.pares){ ms.fase = 'segundo'; return '¿En qué color y talla va el segundo par?'; }
+    if(!ms.nombre){ ms.fase = 'nombre'; return '¿Me das tu nombre y apellido?'; }
+    if(!ms.destino){ ms.fase = 'destino'; return '¿En qué distrito o ciudad recibes el pedido?'; }
+    if(!ms.dir){
+      ms.fase = 'dir';
+      return ms.tipo === 'provincia' ? '¿A qué agencia o dirección en ' + ms.destino + ' lo enviamos?' : '¿Cuál es tu dirección con una referencia?';
+    }
+    return '';
+  }
+  function resumenMs(ms){
+    var t = totalMs(ms), prov = ms.tipo === 'provincia';
+    ms.fase = prov ? 'adelanto' : 'confirmar';
+    return 'Resumen de tu pedido:\n' + renglones(ms).map(function(r){ return '- ' + r; }).join('\n')
+      + (ms.pares >= 2 ? '\nPromo 2 pares: S/ 330 en total' : '')
+      + '\nNombre: ' + ms.nombre
+      + '\nEntrega: ' + ms.destino + ', ' + ms.dir
+      + '\nTotal: ' + soles(t)
+      + (prov ? '\nAdelanto: S/ 30\nSaldo al recoger: ' + soles(t - 30) : '')
+      + (prov ? '\nForma de pago: adelanto de S/ 30 por Yape o Plin; el saldo lo cancelas al llegar'
+              : '\nForma de pago: contra entrega (efectivo, Yape o Plin al recibir). Delivery gratis')
+      + (prov ? '\n\nPara separar tu envío, yapea o plinea S/ 30 al ' + YAPE_NUM + ' (número de demostración). Cuando hayas pagado, escríbeme «ya pagué» o adjunta tu comprobante.'
+              : '\n\n¿Está todo bien para registrarlo?');
+  }
+  function registraMock(ms, estado){
+    var t = totalMs(ms), prov = ms.tipo === 'provincia';
+    var l = lsJSON(K_MOCK);
+    l.push({ id:'CD-' + (1000 + Math.floor(Math.random()*8999)), creado:new Date().toISOString(), estado:estado, tipo:ms.tipo,
+      cliente:ms.nombre, direccion:ms.destino + ', ' + ms.dir, items:renglones(ms), total:t,
+      notas: prov ? 'Adelanto provincia S/ 30; total S/ ' + t + '; saldo S/ ' + (t - 30) : 'Contra entrega Lima',
+      pago: prov ? { metodo:'Adelanto S/ 30 + saldo S/ ' + (t - 30), adelanto:30, saldo:t - 30 } : { metodo:'Contra entrega', adelanto:0, saldo:t } });
+    lsSet(K_MOCK, JSON.stringify(l.slice(-40)));
+  }
+
+  function mockTurno(t, silencioso){
+    var ms = st.ms, n = norm(t), guia = '';
+    if(ms.cerrado) return 'Tu pedido ya quedó anotado. Si quieres otro, abre una conversación nueva.';
+
+    if(ms.fase === 'confirmar'){
+      if(/^(si|ok|esta bien|todo bien|correcto|confirmo|claro|listo)\b/.test(n)){
+        if(ms.tipo === 'provincia'){
+          ms.fase = 'adelanto';
+          return 'Para separar tu envío, yapea o plinea S/ 30 al ' + YAPE_NUM + ' (número de demostración). Cuando hayas pagado, escríbeme «ya pagué» o adjunta tu comprobante.';
+        }
+        ms.cerrado = true;
+        if(!silencioso) registraMock(ms, 'por_entregar');
+        return 'Listo, ' + ms.nombre.split(' ')[0] + '. Tu pedido quedó anotado: lo pagas al recibir y el delivery es gratis. Erick lo coordina contigo.\n\nMe comentas cualquier consulta.';
+      }
+      if(/^no\b|cambia|corrig/.test(n)){ ms.fase = ''; return 'Claro. Dime qué quieres corregir y lo ajusto.'; }
+    }
+    if(ms.fase === 'adelanto' && /pague|comprobante|yapee|plinee|ya hice/.test(n)){
+      ms.cerrado = true;
+      if(!silencioso) registraMock(ms, 'adelanto_por_validar');
+      return 'Gracias, ' + ms.nombre.split(' ')[0] + '. Recibí tu aviso del adelanto de S/ 30. Erick lo valida y te confirma el envío. El saldo de ' + soles(totalMs(ms) - 30)
+        + ' lo cancelas al llegar y ahí te dan la clave de recojo.\n\nMe comentas cualquier consulta.';
+    }
+
+    var esPregunta = /\?/.test(t) || /^(cuanto|cual|como|que|tienen|hay|hacen|puedo)\b/.test(n);
+    var cm = /(\d{2}(?:[.,]5)?)\s*cm/.exec(n);
+    var sexo = /soy (mujer|dama)|\bmujer\b|\bdama\b/.test(n) ? 'm' : (/soy (hombre|varon)|\bhombre\b|\bvaron\b/.test(n) ? 'h' : '');
+    if(sexo) ms.sexo = sexo;
+    var pares = /\b(dos|2)\s*pares?\b/.test(n) ? 2 : (/(un par|1 par|uno nomas|solo uno|solo un par|\buno\b|nomas)/.test(n) ? 1 : 0);
+    if(pares && (ms.fase === 'pares' || /\bpares?\b/.test(n))) ms.pares = pares;
+    var prs = [], re = /(negro|marron|blanco)[^0-9a-z]*(?:talla\s*)?(\d{2})/g, m;
+    while((m = re.exec(n)) !== null) prs.push({ color:NOMBRE_COLOR[m[1]], talla:+m[2] });
+    if(prs.length){
+      prs.forEach(function(p){ if(ms.lineas.length < 2 && !ms.lineas.some(function(l){ return l.color === p.color && l.talla === p.talla; })) ms.lineas.push(p); });
+      if(ms.lineas.length >= 2) ms.pares = 2;
+    }else{
+      var cw = /(negro|marron|blanco)/.exec(n);
+      if(cw && !ms.lineas.length) ms.color = NOMBRE_COLOR[cw[1]];
+      var tm = /talla\s*(\d{2})/.exec(n) || (ms.fase === 'talla' && /^\s*(\d{2})\s*$/.exec(n));
+      if(tm) ms.talla = +tm[1];
+    }
+    if(cm){
+      var sug = tallaDe(ms.sexo || 'h', parseFloat(cm[1].replace(',', '.')));
+      ms.talla = sug[0];
+      guia = 'Para ' + (ms.sexo === 'm' ? 'mujer' : 'hombre') + ', ' + cm[1].replace('.', ',') + ' cm corresponde a la talla ' + sug[0] + ' (' + String(sug[1]).replace('.', ',')
+        + ' cm). Si dudas entre dos, elige la mayor. Aquí tienes la guía:\n' + FOTO.tallas;
+    }
+    if(ms.color && ms.talla && !ms.lineas.length && ms.pares === 1) ms.lineas.push({ color:ms.color, talla:ms.talla });
+    var cd = estaEn(n, CIUDADES), ds = estaEn(n, DISTRITOS);
+    if(cd){ ms.tipo = 'provincia'; ms.destino = titulo(cd === 'cuzco' ? 'cusco' : cd); }
+    else if(ds && (ms.fase === 'destino' || !esPregunta)){ ms.tipo = 'lima'; ms.destino = titulo(ds); }
+
+    var algoNuevo = prs.length || cm || pares || cd || ds || /(negro|marron|blanco)/.test(n) || /talla\s*\d/.test(n);
+    if(!algoNuevo && !esPregunta){
+      var limpio = t.trim().replace(/^(me llamo|soy|mi nombre es|a nombre de)\s+/i, '');
+      if(ms.fase === 'nombre' && limpio.length > 2) ms.nombre = titulo(limpio.toLowerCase());
+      else if(ms.fase === 'destino' && limpio.length > 2){ ms.destino = titulo(limpio.toLowerCase()); if(!ms.tipo) ms.tipo = /lima/.test(n) ? 'lima' : 'provincia'; }
+      else if(ms.fase === 'dir' && limpio.length > 3) ms.dir = limpio;
+    }
+    if(ms.fase === 'nombre' && !ms.nombre && !esPregunta && !algoNuevo && t.trim().length > 2) ms.nombre = titulo(t.trim().toLowerCase());
+
+    /* dudas y consultas, en cualquier momento */
+    var resp = '';
+    if(/precio|cuanto cuesta|cuanto sale|cuanto vale|costo/.test(n)){
+      resp = '1 par sale S/ 180 y 2 pares S/ 330. En Lima el delivery es gratis y pagas al recibir: efectivo, Yape o Plin.';
+      if(st.esc === 'c') resp += ' ¿Qué color te gusta: Negro, Marrón o Blanco?';
+    }else if(/\bcaro\b|esta caro|muy caro|carisimo/.test(n)){
+      resp = 'Te entiendo. Es 100% cuero vacuno seleccionado, no sintético ni biocuero que se pela o cuartea con el uso. Va cosida de extremo a extremo (360°), pensada para el trajín diario. Y si llevas 2 pares, sale S/ 165 cada uno.';
+    }else if(/me haces|rebaja|descuento|mas barato|\b150\b/.test(n)){
+      resp = 'El precio que manejo es el promocional: 1 par S/ 180 o 2 pares S/ 330. Si quieres consultar otro precio, te lo confirma Erick.';
+    }else if(/estaf|confia|seguro|fraude|engan/.test(n)){
+      resp = 'Es normal preguntarlo. En Lima no pagas nada por adelantado: pagas al recibir tu pedido, en efectivo, Yape o Plin. En provincia solo piden S/ 30 para separar tu envío; cuando llega, avisamos, cancelas el saldo y te dan la clave de recojo.';
+    }else if(/cambio|devol|garantia|reclamo/.test(n)){
+      resp = 'Sobre cambios y garantía prefiero no darte un dato que no tengo. Eso te lo confirma Erick.';
+    }else if(/cuero|material|sintetic|biocuero|cosid|suela|caucho/.test(n)){
+      resp = 'Es 100% cuero vacuno seleccionado, no material sintético ni biocuero que se pela o cuartea con el uso. La planta es de caucho. Asimismo va totalmente cosida de extremo a extremo (360°), garantizando máxima resistencia para el trajín diario.\n' + FOTO.cuero;
+    }else if(/video/.test(n)){
+      resp = 'Claro, mira el video:\n' + FOTO.video;
+    }else if(/foto|imagen|como se ve|muestra/.test(n)){
+      var cw2 = estaEn(n, ['negro','marron','blanco']);
+      resp = cw2 ? 'Aquí está el ' + NOMBRE_COLOR[cw2] + ':\n' + FOTO[cw2] : 'Aquí tienes los tres colores:\n' + FOTO.negro + '\n' + FOTO.marron + '\n' + FOTO.blanco;
+    }else if(/^(hola+|buenas|buenos dias|buen dia|buenas tardes|buenas noches|hey)\b|informacion|\binfo\b/.test(n) && !ms.fase){
+      resp = '¡Hola! Soy Carla, de CARDI. Con gusto te ayudo con tu pedido.';
+    }else if(cm){
+      resp = guia; guia = '';
+    }
+
+    var extra = '';
+    if(ms.tipo === 'provincia' && !ms.avisoProv && ms.pares && ms.lineas.length >= ms.pares){
+      ms.avisoProv = true;
+      extra = (ms.pares >= 2 ? 'Perfecto: la promo de 2 pares sale S/ 330 (' + detalleLineas(ms) + '). ' : '')
+        + 'Como es provincia, el envío es por agencia y pedimos un adelanto de S/ 30 que separa tu envío; el saldo lo cancelas al recibir.';
+    }
+    if(ms.pares === 1 && !ms.upsell && ms.fase === 'pares' && !extra){
+      ms.upsell = true;
+      extra = 'Perfecto: 1 par ' + (ms.lineas[0] ? ms.lineas[0].color + ' talla ' + ms.lineas[0].talla : '') + ' por S/ 180. Por si te interesa, 2 pares salen S/ 330.';
+    }
+
+    var sig = '';
+    var hayDatos = ms.lineas.length || ms.color || ms.talla || ms.nombre || ms.destino;
+    if(st.esc !== 'c' || hayDatos || ms.fase) sig = proximaPregunta(ms);
+    else if(!resp){ sig = '¿Qué color te gusta: Negro, Marrón o Blanco?'; ms.fase = 'color'; }
+    if(!sig && ms.nombre && ms.destino && ms.dir && ms.lineas.length >= Math.max(1, ms.pares)) return (resp ? resp + '\n\n' : '') + resumenMs(ms);
+
+    var partes = [];
+    if(resp) partes.push(resp);
+    if(extra) partes.push(extra);
+    if(sig) partes.push(sig);
+    if(!partes.length) return 'Cuéntame, ¿en qué te ayudo? Puedo mostrarte fotos, tallas y precios.';
+    return partes.join('\n\n');
+  }
+
+  function mockReplay(){
+    st.ms = msInicial();
+    st.msgs.forEach(function(m){ if(m.dir === 'in' && m.texto) mockTurno(m.texto, true); });
+  }
+
+  /* ---------------- único punto de turno ----------------
+     enviarTurno(texto) -> Promise<{ output: string, local?: boolean }>.
+     Guion (st.mock): responde mockTurno tras una pausa corta.
+     En vivo: UN envío por acción de la persona (nunca automático ni en bucle), sin reintentos,
+     con límite de 45 s. Un 429 o cualquier fallo rechaza la promesa y enviar() lo cuenta con honestidad. */
+  function enviarTurno(texto){
+    if(st.mock){
+      return new Promise(function(r){ setTimeout(r, 700 + Math.floor(Math.random()*500)); }).then(function(){
+        if(!st.ms) mockReplay();
+        return { output: mockTurno(texto, false), local:true };
+      });
+    }
+    if(!CHAT_URL){ var e0 = new Error('sin configuración'); e0.sinConfig = true; return Promise.reject(e0); }
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var to = setTimeout(function(){ if(ctl) ctl.abort(); }, TIMEOUT);
+    return fetch(CHAT_URL, {
+      method:'POST', headers:{ 'Content-Type':'application/json' },
+      body:JSON.stringify({ message:texto, sessionId:st.sesion, channel:'web' }),
+      signal:ctl ? ctl.signal : undefined, cache:'no-store'
+    }).then(function(r){
+      clearTimeout(to);
+      return r.text().then(function(t){
+        var j = null; try{ j = t ? JSON.parse(t) : null; }catch(e){}
+        if(!r.ok){ var err = new Error('HTTP ' + r.status); err.status = r.status; throw err; }
+        return { output: j && (j.output || j.response || j.text) };
+      });
+    }, function(e){ clearTimeout(to); throw e; });
+  }
+  function mensajeError(e){
+    if(e && e.sinConfig) return 'Falta la configuración del agente (config.js). Puedes seguir con el guion de muestra.';
+    if(e && e.status === 429) return 'Estás enviando mensajes muy rápido. Espera un minuto y vuelve a intentarlo, o sigue con el guion de muestra.';
+    if(e && e.status === 404) return 'El agente todavía no está conectado en este servidor. Puedes seguir con el guion de muestra.';
+    if(e && e.name === 'AbortError') return 'El agente tardó más de 45 segundos en responder. Puedes volver a escribir o seguir con el guion de muestra.';
+    if(e && e.status) return 'El agente no pudo responder ahora mismo (error ' + e.status + '). Puedes volver a escribir o seguir con el guion de muestra.';
+    return 'No hay conexión con el agente. Puedes volver a escribir o seguir con el guion de muestra.';
+  }
+  /* Rótulos según el modo: guion de muestra o IA en vivo. */
+  function rotulos(){
+    var vivo = !st.mock;
+    $('aviso').textContent = vivo ? 'Demostración de IJV Agency para CARDI. IA en vivo · demo: los datos y pagos son de prueba'
+                                  : 'Demostración de IJV Agency para CARDI. Guion de muestra: conversación simulada, no es un canal real';
+    $('sub-top').textContent = vivo ? 'IA en vivo · demo' : 'Guion de muestra';
+    $('lat-sub').textContent = 'Tu cliente escribe por WhatsApp y el agente responde al instante. Aquí ves el guion, el tiempo de respuesta y el pedido armándose.'
+      + (vivo ? ' El agente responde con IA en vivo.' : ' Esta pantalla corre con un guion de muestra, sin IA.');
+    $('foot-largo').innerHTML = 'Simulador preparado por <b>IJV Agency</b> para una demostración' + (vivo ? ', con IA en vivo' : ', con guion de muestra') + '. Los datos que se escriban aquí son de prueba.';
+    document.title = 'WhatsApp | CARDI shoes, ' + (vivo ? 'IA en vivo · demo' : 'guion de muestra');
+  }
+
+  /* ---------------- conversación ---------------- */
+  function abreHilo(){
+    st.msgs = []; st.ms = msInicial(); st.tiempos = []; st.usados = [];
+    if(ESC[st.esc].anuncio) st.msgs.push({ id:'ad-'+Date.now(), dir:'ad' });
+    st.msgs.push({ id:'auto-'+Date.now(), dir:'out', auto:true, texto:BIENVENIDA, ts:new Date().toISOString() });
+    pinta(true);
+  }
+  function nuevaConversacion(cambiaEsc){
+    st.sesion = nuevaSesion();
+    st.enVuelo = false; st.esperando = false;
+    $('btn-enviar').disabled = false;
+    $('hd-estado').textContent = 'en línea';
+    st.mock = MOCK_URL;
+    rotulos();
+    abreHilo();
+    pintaSelector(); pintaRapidos();
+    $('in-sesion').value = st.sesion;
+    $('in-msg').value = ''; ajusta();
+    if(!cambiaEsc && window.innerWidth >= 900) $('in-msg').focus();
+  }
+
+  var RE_FIN = /(qued[oó] (anotad[oa]|registrad[oa]|confirmad[oa])|pedido (ya )?(esta|fue) (anotad[oa]|registrad[oa])|anot(e|amos) tu pedido|recibi tu aviso del adelanto|aviso de(l)? adelanto ya llego)/;
+  var RE_FIN_NO = /\b(cuando|apenas|una vez|en cuanto|hasta que|si|no|pendiente|esperando|falta|antes de)\b/;
+  function cierraPedido(texto){
+    return norm(texto).split(/[.!?\n]+/).some(function(f){ return RE_FIN.test(f) && !RE_FIN_NO.test(f); });
+  }
+
+  function enviar(texto, opts){
+    texto = String(texto||'').trim();
+    if(!texto || st.enVuelo) return;
+    opts = opts || {};
+    var sesion = st.sesion;
+    var mio = { id:'local-'+Date.now(), dir:'in', texto:texto, ts:new Date().toISOString(), leido:false };
+    if(opts.bubble){ for(var k in opts.bubble) mio[k] = opts.bubble[k]; }
+    st.msgs.push(mio);
+    st.enVuelo = true; st.esperando = true;
+    $('btn-enviar').disabled = true;
+    $('hd-estado').textContent = 'escribiendo…';
+    pinta(); pintaRapidos();
+
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    enviarTurno(texto).then(function(a){
+      if(st.sesion !== sesion) return;
+      mio.leido = true;
+      var reply = a && a.output;
+      if(reply && String(reply).trim()){
+        var dt = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
+        st.tiempos.push({ s: Math.round(dt / 100) / 10, local: !!a.local });
+        st.msgs.push({ id:'r-'+Date.now(), dir:'out', texto:String(reply), ts:new Date().toISOString() });
+        if(cierraPedido(String(reply)) && !st.msgs.some(function(m){ return m.dir === 'fin'; })) st.msgs.push({ id:'fin-'+Date.now(), dir:'fin' });
+      }else{
+        st.msgs.push({ id:'s-'+Date.now(), dir:'sis', texto:'El agente respondió vacío. Vuelve a escribirle o sigue con el guion de muestra.', mockBtn:true });
+      }
+    }, function(e){
+      if(st.sesion !== sesion) return;
+      st.msgs.push({ id:'s-'+Date.now(), dir:'sis', texto:mensajeError(e), mockBtn:true });
+    }).then(function(){
+      if(st.sesion !== sesion) return;
+      st.enVuelo = false; st.esperando = false;
+      $('btn-enviar').disabled = false;
+      var u = st.tiempos[st.tiempos.length - 1];
+      $('hd-estado').textContent = (mide() && u) ? 'en línea · respondió en ' + seg(u.s) : 'en línea';
+      pinta(); pintaRapidos();
+    });
+  }
+
+  /* ---------------- ficha del pedido (determinista, se lee del texto del agente) ---------------- */
+  function fichaDe(){
+    var f = { prod:'', pares:'', cliente:'', destino:'', total:'', pago:'', tipo:'', estado:'Sin pedido', pendiente:false };
+    var hayResumen = false, cerrado = false;
+    st.msgs.forEach(function(m){
+      if(m.dir === 'fin') cerrado = true;
+      if(m.dir !== 'out' || m.auto || !m.texto) return;
+      var t = String(m.texto);
+      /* Renglones «1x Par CARDI (Negro talla 42), S/ 180 c/u, S/ 180». También se entiende
+         la forma «1x Promo 2 pares CARDI (… y …)» de respuestas anteriores. */
+      var its = [], promo = /Promo 2 pares:?\s*S\/\s*330/i.test(t), rx = /(\d)\s*x\s*(Par CARDI|Promo 2 pares CARDI)\s*\(([^)]+)\)/gi, im;
+      while((im = rx.exec(t)) !== null){ its.push(im[3].trim()); if(/promo/i.test(im[2])) promo = true; }
+      if(its.length){ f.prod = its.join(' y '); f.pares = (promo || its.length >= 2) ? '2 (promo S/ 330)' : '1'; }
+      else{
+        var ct = /(Negro|Marr[oó]n|Blanco)\s+(?:talla|T\.?)\s*(\d{2})(?:[^.\n]{0,20}?(?:y|,)\s*(Negro|Marr[oó]n|Blanco)\s+(?:talla|T\.?)\s*(\d{2}))?/i.exec(t);
+        if(ct && !hayResumen){
+          f.prod = ct[1] + ' talla ' + ct[2] + (ct[3] ? ' y ' + ct[3] + ' talla ' + ct[4] : '');
+          if(ct[3]) f.pares = '2 (promo S/ 330)';
+        }
+      }
+      var nm = /^\s*Nombre:\s*(.+)$/im.exec(t); if(nm) f.cliente = nm[1].trim();
+      var en = /^\s*(?:Entrega|Destino|Direcci[oó]n):\s*(.+)$/im.exec(t); if(en) f.destino = en[1].trim();
+      var tt = /Total:\s*S\/\s*(\d+)/i.exec(t); if(tt) f.total = 'S/ ' + tt[1];
+      if(/Resumen de tu pedido/i.test(t) || tt){
+        hayResumen = true;
+        var fp = /Forma de pago:\s*(.+)$/im.exec(t);
+        var ad = /Adelanto:\s*S\/\s*(\d+)/i.exec(t), sl = /Saldo[^:\n]*:\s*S\/\s*(\d+)/i.exec(t);
+        if(ad || (fp && /adelanto/i.test(fp[1]))){
+          f.tipo = 'provincia';
+          f.pago = 'Adelanto S/ ' + (ad ? ad[1] : '30') + (sl ? ' + saldo S/ ' + sl[1] + ' al recibir' : ' + saldo al recibir');
+        }else if((fp && /contra entrega|al recibir/i.test(fp[1])) || /pagas al recibir|contra entrega/i.test(t)){
+          f.tipo = 'lima'; f.pago = 'Contra entrega (efectivo, Yape o Plin)';
+        }
+      }
+    });
+    if(hayResumen) f.estado = 'Resumen enviado, falta confirmar';
+    else if(f.prod || f.cliente) f.estado = 'Armando el pedido';
+    if(cerrado){
+      if(f.tipo === 'provincia'){ f.estado = 'Adelanto por validar'; f.pendiente = true; }
+      else f.estado = 'Registrado, por entregar';
+    }
+    f.cerrado = cerrado;
+    return f;
+  }
+
+  function pintaPanel(){
+    var f = fichaDe();
+    function pon(id, v){ var e = $(id); if(!e) return; e.textContent = v || '\u2014'; e.className = v ? '' : 'vacio'; }
+    pon('fi-prod', f.prod); pon('fi-pares', f.pares); pon('fi-cli', f.cliente); pon('fi-dest', f.destino); pon('fi-total', f.total); pon('fi-pago', f.pago);
+    var es = $('fi-estado'); es.textContent = f.estado; es.className = 'ficha-estado' + (f.cerrado ? ' ok' : '');
+    $('fi-aviso').hidden = !f.pendiente;
+    var ts = st.tiempos;
+    $('pn-cards').hidden = !mide(); $('pn-turnos').hidden = !mide(); $('pn-medida').hidden = mide();
+    if(mide() && ts.length){
+      var u = ts[ts.length - 1], suma = 0;
+      ts.forEach(function(x){ suma += x.s; });
+      $('pn-ultimo').textContent = seg(u.s);
+      $('pn-fuente').textContent = 'agente real';
+      $('pn-prom').textContent = seg(suma / ts.length);
+      $('pn-n').textContent = ts.length + (ts.length === 1 ? ' respuesta' : ' respuestas');
+      $('pn-turnos').textContent = 'Por turno: ' + ts.map(function(x){ return seg(x.s); }).join(' \u00b7 ');
+    }else{
+      $('pn-ultimo').textContent = '\u2014'; $('pn-fuente').textContent = '\u00a0';
+      $('pn-prom').textContent = '\u2014'; $('pn-n').textContent = '\u00a0'; $('pn-turnos').textContent = '';
+    }
+  }
+
+  /* ---------------- interfaz ---------------- */
+  function ajusta(){
+    var t = $('in-msg'); t.style.height = 'auto';
+    t.style.height = Math.min(t.scrollHeight, 100) + 'px';
+    t.style.overflowY = t.scrollHeight > 100 ? 'auto' : 'hidden';
+  }
+  function pintaSelector(){
+    ['a','b','c'].forEach(function(k){ $('seg-' + k).setAttribute('aria-pressed', st.esc === k); });
+    $('sel-info').textContent = ESC[st.esc].info + (st.mock ? ' (guion de muestra, sin IA)' : ' (IA en vivo · demo)');
+  }
+  function marcaUsado(texto){ if(st.usados.indexOf(texto) < 0) st.usados.push(texto); }
+  function enviaGuion(item){
+    if(st.enVuelo) return;
+    marcaUsado(item.t);
+    if(item.yape) enviar(item.t, { bubble:{ tipo:'yape', monto:item.yape } });
+    else enviar(item.t);
+  }
+  function pintaRapidos(){
+    var lista = ESC[st.esc].guion;
+    var ol = $('guion'); ol.innerHTML = '';
+    var mov = $('rapidos-m'); mov.innerHTML = '';
+    var sigDado = false;
+    lista.forEach(function(item){
+      var usado = st.usados.indexOf(item.t) >= 0;
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = item.t; b.disabled = st.enVuelo;
+      var li = document.createElement('li');
+      if(usado) b.className = 'usado';
+      else if(!sigDado){ b.className = 'sig'; sigDado = true; }
+      b.addEventListener('click', function(){ enviaGuion(item); });
+      li.appendChild(b); ol.appendChild(li);
+      if(!usado){
+        var c = document.createElement('button');
+        c.type = 'button'; c.className = 'rapido'; c.textContent = item.t; c.disabled = st.enVuelo;
+        c.addEventListener('click', function(){ enviaGuion(item); });
+        mov.appendChild(c);
+      }
+    });
+    mov.scrollLeft = 0;
+    mov.hidden = !mov.children.length;
+  }
+  function cambiaEscenario(k){
+    if(st.esc === k) return;
+    st.esc = k; nuevaConversacion(true);
+    try{ history.replaceState(null, '', location.pathname + '?' + (function(){ var p = new URLSearchParams(location.search); p.set('escenario', k); return p.toString(); })()); }catch(e){}
+  }
+
+  function init(){
+    if(!st.msgs.length){ st.ms = st.ms || msInicial(); abreHilo(); }
+    if(!st.ms) mockReplay();
+    $('in-sesion').value = st.sesion;
+    var pa = 'pedidos.html';   /* sin ?mock: la bandeja lee el localStorage; se abre en otra pestaña */
+    $('lnk-panel').href = pa; $('lnk-panel-2').href = pa;
+    $('lnk-panel').target = '_blank'; $('lnk-panel-2').target = '_blank';
+    $('lnk-panel').rel = 'noopener'; $('lnk-panel-2').rel = 'noopener';
+    rotulos(); pintaSelector(); pintaRapidos();
+    pinta(st.msgs.length <= 2);
+
+    $('seg-a').addEventListener('click', function(){ cambiaEscenario('a'); });
+    $('seg-b').addEventListener('click', function(){ cambiaEscenario('b'); });
+    $('seg-c').addEventListener('click', function(){ cambiaEscenario('c'); });
+
+    $('hilo').addEventListener('click', function(ev){
+      var n = ev.target.closest && ev.target.closest('button[data-nuevo]');
+      if(n){ nuevaConversacion(true); return; }
+      var mk = ev.target.closest && ev.target.closest('button[data-mock]');
+      if(mk){
+        /* «Seguir con guion»: se pasa al guion de muestra y se reenvía el último mensaje por él. */
+        var ult = null;
+        for(var i = st.msgs.length - 1; i >= 0; i--) if(st.msgs[i].dir === 'in'){ ult = st.msgs[i]; break; }
+        st.msgs = st.msgs.filter(function(x){ return !x.mockBtn && x !== ult; });
+        st.mock = true; st.tiempos = [];
+        st.msgs.push({ id:'s-'+Date.now(), dir:'sis', texto:'Guion de muestra activo: las respuestas de aquí en adelante son locales, sin IA.' });
+        rotulos(); pintaSelector();
+        mockReplay(); pinta();
+        if(ult) enviar(ult.texto, ult.tipo ? { bubble:{ tipo:ult.tipo, monto:ult.monto } } : null);
+        return;
+      }
+      var b = ev.target.closest && ev.target.closest('button[data-med]');
+      if(b) abreVisor(b.getAttribute('data-med'));
+    });
+    $('form').addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var t = $('in-msg').value;
+      $('in-msg').value = ''; ajusta();
+      var g = ESC[st.esc].guion.filter(function(x){ return x.t === t.trim(); })[0];
+      if(g) marcaUsado(g.t);
+      enviar(t);
+    });
+    $('in-msg').addEventListener('input', ajusta);
+    $('in-msg').addEventListener('keydown', function(ev){
+      if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); $('form').requestSubmit(); }
+    });
+    $('btn-nueva').addEventListener('click', function(){ nuevaConversacion(false); });
+    $('btn-nueva-m').addEventListener('click', function(){ nuevaConversacion(true); });
+
+    var reloj = function(){ $('st-hora').textContent = hora(new Date()); };
+    reloj();
+    var timer = setInterval(reloj, 20000);
+    window.addEventListener('pagehide', function(){ clearInterval(timer); });
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
